@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eddie FM</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0505 0%, #050505 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Background Decorative Glows */
+        .glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 0, 50, 0.15);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .glow-1 { top: 20%; left: 20%; }
+        .glow-2 { bottom: 20%; right: 20%; }
+
+        /* Glassmorphism Container */
+        .glass-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(20, 10, 10, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 50, 0.25);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .glass-container:hover {
+            border-color: rgba(255, 0, 50, 0.4);
+            box-shadow: 0 12px 40px 0 rgba(255, 0, 50, 0.15);
+        }
+
+        /* Header */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+            background: linear-gradient(180deg, #ffffff 0%, #ff4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* Radio Player Interface */
+        .player-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px 20px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 0, 50, 0.1);
+            border: 1px solid rgba(255, 0, 50, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ff3344;
+            margin-bottom: 25px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ff3344;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff3344;
+        }
+
+        .status-dot.playing {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px #ff3344; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .play-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff0033 0%, #990011 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255, 0, 50, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 0, 50, 0.6);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Pure flex container for centering */
+        .btn-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* CSS Rotation for the Loading Spinner */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <div class="glass-container">
+        <h1>Eddie FM</h1>
+        <p class="subtitle">Live Radio</p>
+
+        <div class="player-card">
+            <div class="status-badge">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">TAP PLAY TO LISTEN</span>
+            </div>
+
+            <audio id="radioPlayer" src="" preload="none"></audio>
+
+            <div class="controls">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                    <span id="btnIconContainer" class="btn-icon-wrapper">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const player = document.getElementById('radioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const iconContainer = document.getElementById('btnIconContainer');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        let isPlaying = false;
+
+        // SVG Templates aligned exactly to center
+        const playIconHTML = `
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+            </svg>
+        `;
+
+        const pauseIconHTML = `
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+        `;
+
+        const loadingIconHTML = `
+            <svg class="spinner" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.2)"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke="#ffffff"></path>
+            </svg>
+        `;
+
+        function togglePlay() {
+            if (isPlaying) {
+                player.pause();
+                player.src = ""; // Clears the stream cache
+                iconContainer.innerHTML = playIconHTML;
+                statusDot.classList.remove('playing');
+                statusText.innerText = "PAUSED";
+                isPlaying = false;
+            } else {
+                statusText.innerText = "CONNECTING...";
+                iconContainer.innerHTML = loadingIconHTML;
+
+                player.src = "https://s33.myradiostream.com/19164/listen.mp3";
+                player.play()
+                    .then(() => {
+                        iconContainer.innerHTML = pauseIconHTML;
+                        statusDot.classList.add('playing');
+                        statusText.innerText = "LIVE STREAMING";
+                        isPlaying = true;
+                    })
+                    .catch(err => {
+                        console.log("Error playing stream:", err);
+                        iconContainer.innerHTML = playIconHTML;
+                        statusText.innerText = "STREAM OFFLINE";
+                        isPlaying = false;
+                    });
+            }
+        }
+    </script>
+</body>
+</html>
